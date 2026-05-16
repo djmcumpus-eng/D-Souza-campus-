@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="rn">
+<head>
+<meta charset="UTF-8">
+<title>Mujob Upload</title>
+
+<style>
+body{
+margin:0;
+font-family:Arial;
+background:#0b1220;
+color:white;
+}
+
+/* TOP */
+.top{
+background:#1e3a8a;
+padding:15px;
+text-align:center;
+position:sticky;
+top:0;
+}
+
+.title{
+font-size:20px;
+color:#38bdf8;
+font-weight:bold;
+}
+
+/* CONTAINER */
+.container{
+padding:15px;
+}
+
+/* TEXTAREA */
+textarea{
+width:100%;
+height:180px;
+padding:12px;
+border:none;
+border-radius:12px;
+outline:none;
+font-size:14px;
+background:#1f2937;
+color:white;
+resize:none;
+}
+
+/* BUTTON */
+button{
+width:100%;
+margin-top:12px;
+padding:12px;
+border:none;
+border-radius:10px;
+background:#2563eb;
+color:white;
+font-weight:bold;
+font-size:15px;
+cursor:pointer;
+}
+
+button:hover{
+background:#1d4ed8;
+}
+
+/* MESSAGE */
+.msg{
+margin-top:10px;
+text-align:center;
+font-size:13px;
+padding:10px;
+border-radius:8px;
+display:none;
+}
+
+.success{background:#16a34a;}
+.error{background:#dc2626;}
+
+/* LOADING */
+.overlay{
+position:fixed;
+top:0;
+left:0;
+width:100%;
+height:100%;
+background:rgba(0,0,0,0.6);
+display:none;
+justify-content:center;
+align-items:center;
+}
+
+.spinner{
+width:50px;
+height:50px;
+border:5px solid #ccc;
+border-top:5px solid #38bdf8;
+border-radius:50%;
+animation:spin 1s linear infinite;
+}
+
+@keyframes spin{
+100%{transform:rotate(360deg);}
+}
+</style>
+</head>
+
+<body>
+
+<div class="top">
+<div class="title">📤 Uproad</div>
+</div>
+
+<div class="container">
+
+<textarea id="postText" placeholder="Andika story yawe hano..."></textarea>
+
+<button onclick="postStory()">POST</button>
+
+<div id="msg" class="msg"></div>
+
+</div>
+
+<!-- LOADING -->
+<div class="overlay" id="overlay">
+<div class="spinner"></div>
+</div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/12.12.0/firebase-app.js";
+import { getDatabase, ref, push, set } from "https://www.gstatic.com/firebasejs/12.12.0/firebase-database.js";
+import { getAuth } from "https://www.gstatic.com/firebasejs/12.12.0/firebase-auth.js";
+
+const firebaseConfig = {
+apiKey: "AIzaSyBPk4E8I_aTxSPaZckvo92se1qcxftzWy8",
+authDomain: "mujob-7dec0.firebaseapp.com",
+databaseURL: "https://mujob-7dec0-default-rtdb.firebaseio.com",
+projectId: "mujob-7dec0",
+storageBucket: "mujob-7dec0.firebasestorage.app",
+messagingSenderId: "207124474522",
+appId: "1:207124474522:web:9be735236e3f6da373cd23"
+};
+
+const app = initializeApp(firebaseConfig);
+const db = getDatabase(app);
+const auth = getAuth(app);
+
+const overlay = document.getElementById("overlay");
+const msg = document.getElementById("msg");
+
+function showMsg(text,type){
+msg.style.display="block";
+msg.className="msg "+type;
+msg.innerText=text;
+}
+
+function loading(show){
+overlay.style.display = show ? "flex" : "none";
+}
+
+window.postStory = async () => {
+
+let text = document.getElementById("postText").value.trim();
+let user = auth.currentUser;
+
+if(!text){
+showMsg("Andika post mbere", "error");
+return;
+}
+
+if(!user){
+showMsg("Injira mbere yo gukora post", "error");
+return;
+}
+
+loading(true);
+
+try{
+const postRef = push(ref(db,"posts"));
+
+await set(postRef,{
+uid: user.uid,
+name: user.email,
+text: text,
+time: new Date().toLocaleString()
+});
+
+loading(false);
+
+document.getElementById("postText").value="";
+
+showMsg("Post yashizweho neza", "success");
+
+}catch(e){
+loading(false);
+showMsg("Habaye ikibazo", "error");
+}
+}
+</script>
+
+</body>
+</html>

@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="rn">
+<head>
+<meta charset="UTF-8">
+<title>Mujob Chat</title>
+
+<style>
+body{
+margin:0;
+font-family:Arial;
+background:#0b1220;
+color:white;
+}
+
+/* TOP */
+.top{
+display:flex;
+justify-content:space-between;
+align-items:center;
+padding:12px 15px;
+background:#1e3a8a;
+position:sticky;
+top:0;
+z-index:10;
+}
+
+.title{
+font-size:18px;
+color:#38bdf8;
+font-weight:bold;
+}
+
+/* SEARCH */
+.search{
+background:#111827;
+border:none;
+padding:8px 10px;
+border-radius:8px;
+color:white;
+outline:none;
+width:140px;
+}
+
+/* LIST */
+.list{
+padding:15px;
+}
+
+.user{
+display:flex;
+align-items:center;
+justify-content:space-between;
+background:#1f2937;
+padding:12px;
+border-radius:10px;
+margin-bottom:10px;
+cursor:pointer;
+}
+
+.user:hover{
+background:#273244;
+}
+
+.avatar{
+width:35px;
+height:35px;
+border-radius:50%;
+background:#38bdf8;
+display:flex;
+align-items:center;
+justify-content:center;
+font-weight:bold;
+color:#0b1220;
+}
+
+.name{
+margin-left:10px;
+flex:1;
+font-size:14px;
+}
+
+.empty{
+text-align:center;
+margin-top:30px;
+color:#94a3b8;
+}
+
+/* RIGHT ARROW */
+.arrow{
+color:#38bdf8;
+font-size:18px;
+}
+
+/* LOADING */
+.overlay{
+position:fixed;
+top:0;
+left:0;
+width:100%;
+height:100%;
+background:rgba(0,0,0,0.6);
+display:none;
+justify-content:center;
+align-items:center;
+}
+
+.spinner{
+width:50px;
+height:50px;
+border:5px solid #ccc;
+border-top:5px solid #38bdf8;
+border-radius:50%;
+animation:spin 1s linear infinite;
+}
+
+@keyframes spin{
+100%{transform:rotate(360deg);}
+}
+</style>
+</head>
+
+<body>
+
+<!-- TOP -->
+<div class="top">
+<div class="title">💬 Message</div>
+<input class="search" id="search" placeholder="Search..." oninput="filterUsers()">
+</div>
+
+<!-- LIST -->
+<div class="list" id="list">
+Loading...
+</div>
+
+<!-- LOADING -->
+<div class="overlay" id="overlay">
+<div class="spinner"></div>
+</div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/12.12.0/firebase-app.js";
+import { getDatabase, ref, get } from "https://www.gstatic.com/firebasejs/12.12.0/firebase-database.js";
+
+const firebaseConfig = {
+apiKey: "AIzaSyBPk4E8I_aTxSPaZckvo92se1qcxftzWy8",
+authDomain: "mujob-7dec0.firebaseapp.com",
+databaseURL: "https://mujob-7dec0-default-rtdb.firebaseio.com",
+projectId: "mujob-7dec0",
+storageBucket: "mujob-7dec0.firebasestorage.app",
+messagingSenderId: "207124474522",
+appId: "1:207124474522:web:9be735236e3f6da373cd23"
+};
+
+const app = initializeApp(firebaseConfig);
+const db = getDatabase(app);
+
+let allUsers = [];
+const list = document.getElementById("list");
+
+// LOAD USERS (followers or users)
+async function loadUsers(){
+
+// niba ushaka followers gusa: hindura path
+const snap = await get(ref(db,"users"));
+
+if(!snap.exists()){
+list.innerHTML = `<div class="empty">👤 user name</div>`;
+return;
+}
+
+allUsers = Object.entries(snap.val());
+
+render(allUsers);
+}
+
+function render(users){
+list.innerHTML = "";
+
+users.forEach(([id,u])=>{
+
+let name = u.name || "User";
+
+list.innerHTML += `
+<div class="user" onclick="openChat('${id}')">
+<div class="avatar">${name.charAt(0).toUpperCase()}</div>
+<div class="name">${name}</div>
+<div class="arrow">›</div>
+</div>
+`;
+});
+}
+
+loadUsers();
+
+// SEARCH FILTER
+window.filterUsers = ()=>{
+let val = document.getElementById("search").value.toLowerCase();
+
+let filtered = allUsers.filter(([id,u])=>{
+return (u.name || "").toLowerCase().includes(val);
+});
+
+render(filtered);
+}
+
+// OPEN CHAT PAGE 9
+window.openChat = (uid)=>{
+window.location.href = "page9.html?uid=" + uid;
+}
+</script>
+
+</body>
+</html>

@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="rn">
+<head>
+<meta charset="UTF-8">
+<title>Mujob Profile</title>
+
+<style>
+body{
+margin:0;
+font-family:Arial;
+background:linear-gradient(135deg,#0b1220,#1e3a8a);
+display:flex;
+justify-content:center;
+align-items:center;
+min-height:100vh;
+color:white;
+}
+
+.box{
+width:90%;
+max-width:420px;
+background:rgba(255,255,255,0.08);
+backdrop-filter:blur(15px);
+padding:20px;
+border-radius:20px;
+box-shadow:0 0 25px rgba(0,0,0,0.5);
+}
+
+h1{
+text-align:center;
+color:#38bdf8;
+letter-spacing:2px;
+}
+
+.icon{
+text-align:center;
+font-size:40px;
+margin:10px 0;
+}
+
+.stats{
+text-align:center;
+font-size:13px;
+opacity:0.9;
+}
+
+.info{
+margin-top:10px;
+background:rgba(0,0,0,0.2);
+padding:10px;
+border-radius:10px;
+}
+
+.info p{
+margin:5px 0;
+font-size:14px;
+}
+
+button{
+width:100%;
+padding:12px;
+margin-top:10px;
+border:none;
+border-radius:10px;
+font-weight:bold;
+cursor:pointer;
+}
+
+.follow{
+background:#2563eb;
+color:white;
+}
+
+.nextBtn{
+background:#1d4ed8;
+color:white;
+}
+
+.nextText{
+text-align:right;
+color:#38bdf8;
+font-size:12px;
+cursor:pointer;
+margin-top:5px;
+}
+
+.posts{
+margin-top:10px;
+background:rgba(0,0,0,0.2);
+padding:10px;
+border-radius:10px;
+}
+
+.loading{
+width:40px;
+height:40px;
+border:4px solid #ccc;
+border-top:4px solid #38bdf8;
+border-radius:50%;
+animation:spin 1s linear infinite;
+margin:auto;
+}
+
+@keyframes spin{
+100%{transform:rotate(360deg);}
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="box">
+
+<h1>PROFILE</h1>
+<div class="icon">👤</div>
+
+<div class="stats">
+followers: <span id="followers">0</span> |
+following: <span id="following">0</span>
+</div>
+
+<div class="info">
+<p><b>Name:</b> <span id="name">loading...</span></p>
+<p><b>Email:</b> <span id="email">loading...</span></p>
+</div>
+
+<div class="info">
+<p><b>Date of Birth:</b> <span id="dob">loading...</span></p>
+</div>
+
+<button id="followBtn" class="follow" onclick="toggleFollow()">Follow</button>
+
+<div class="posts">
+<h4>Posts</h4>
+<div id="posts"><div class="loading"></div></div>
+</div>
+
+<!-- NEXT BUTTON -->
+<button class="nextBtn" onclick="goNext()">Next</button>
+<div class="nextText" onclick="goNext()">Next ➜</div>
+
+</div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/12.12.0/firebase-app.js";
+import {
+getAuth
+} from "https://www.gstatic.com/firebasejs/12.12.0/firebase-auth.js";
+
+import {
+getDatabase,
+ref,
+get,
+set,
+remove,
+child
+} from "https://www.gstatic.com/firebasejs/12.12.0/firebase-database.js";
+
+// FIREBASE CONFIG
+const firebaseConfig = {
+apiKey: "AIzaSyBPk4E8I_aTxSPaZckvo92se1qcxftzWy8",
+authDomain: "mujob-7dec0.firebaseapp.com",
+databaseURL: "https://mujob-7dec0-default-rtdb.firebaseio.com",
+projectId: "mujob-7dec0",
+storageBucket: "mujob-7dec0.firebasestorage.app",
+messagingSenderId: "207124474522",
+appId: "1:207124474522:web:9be735236e3f6da373cd23"
+};
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getDatabase(app);
+
+let currentUserId;
+let viewedUserId;
+
+setTimeout(loadProfile, 1000);
+
+async function loadProfile(){
+
+const user = auth.currentUser;
+
+if(!user){
+document.getElementById("name").innerText="Not logged in";
+return;
+}
+
+currentUserId = user.uid;
+viewedUserId = user.uid;
+
+// USER DATA
+const snap = await get(child(ref(db),"users/"+viewedUserId));
+
+if(snap.exists()){
+const data = snap.val();
+
+document.getElementById("name").innerText = data.name;
+document.getElementById("email").innerText = data.email;
+document.getElementById("dob").innerText = data.dob;
+}
+
+// FOLLOWERS
+const followersSnap = await get(child(ref(db),"followers/"+viewedUserId));
+document.getElementById("followers").innerText =
+followersSnap.exists() ? Object.keys(followersSnap.val()).length : 0;
+
+// FOLLOWING
+const followingSnap = await get(child(ref(db),"following/"+viewedUserId));
+document.getElementById("following").innerText =
+followingSnap.exists() ? Object.keys(followingSnap.val()).length : 0;
+
+// POSTS
+document.getElementById("posts").innerHTML = "No posts";
+}
+
+// FOLLOW / UNFOLLOW
+window.toggleFollow = async () => {
+
+const refFollow = ref(db,"followers/"+viewedUserId+"/"+currentUserId);
+
+const snap = await get(refFollow);
+
+if(snap.exists()){
+await remove(refFollow);
+document.getElementById("followBtn").innerText="Follow";
+}else{
+await set(refFollow,true);
+document.getElementById("followBtn").innerText="Unfollow";
+}
+
+loadProfile();
+}
+
+// NEXT PAGE
+window.goNext = ()=>{
+window.location.href="page3.html";
+}
+</script>
+
+</body>
+</html><script>
+if(localStorage.getItem("theme") === "light"){
+document.body.classList.add("light-mode");
+}
+</script>

@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="rn">
+<head>
+<meta charset="UTF-8">
+<title>Mujob Comments</title>
+
+<style>
+body{
+margin:0;
+font-family:Arial;
+background:#0b1220;
+color:white;
+}
+
+/* TOP */
+.top{
+background:#1e3a8a;
+padding:15px;
+text-align:center;
+position:sticky;
+top:0;
+}
+
+.title{
+font-size:18px;
+color:#38bdf8;
+font-weight:bold;
+}
+
+/* COMMENTS CONTAINER */
+.container{
+padding:15px;
+}
+
+/* COMMENT BOX */
+.comment{
+background:#1f2937;
+padding:12px;
+border-radius:10px;
+margin-bottom:10px;
+font-size:13px;
+}
+
+.user{
+color:#38bdf8;
+font-weight:bold;
+margin-bottom:5px;
+display:flex;
+align-items:center;
+gap:6px;
+}
+
+.avatar{
+width:25px;
+height:25px;
+border-radius:50%;
+background:#38bdf8;
+display:flex;
+align-items:center;
+justify-content:center;
+color:#0b1220;
+font-size:12px;
+font-weight:bold;
+}
+
+/* EMPTY */
+.empty{
+text-align:center;
+color:#94a3b8;
+margin-top:20px;
+}
+
+/* INPUT BOX */
+.inputBox{
+position:fixed;
+bottom:0;
+width:100%;
+display:flex;
+padding:10px;
+background:#111827;
+gap:10px;
+}
+
+input{
+flex:1;
+padding:10px;
+border:none;
+border-radius:8px;
+outline:none;
+background:#1f2937;
+color:white;
+}
+
+button{
+padding:10px 15px;
+border:none;
+border-radius:8px;
+background:#2563eb;
+color:white;
+font-weight:bold;
+cursor:pointer;
+}
+
+button:hover{
+background:#1d4ed8;
+}
+
+/* LOADING */
+.overlay{
+position:fixed;
+top:0;
+left:0;
+width:100%;
+height:100%;
+background:rgba(0,0,0,0.6);
+display:none;
+justify-content:center;
+align-items:center;
+}
+
+.spinner{
+width:50px;
+height:50px;
+border:5px solid #ccc;
+border-top:5px solid #38bdf8;
+border-radius:50%;
+animation:spin 1s linear infinite;
+}
+
+@keyframes spin{
+100%{transform:rotate(360deg);}
+}
+</style>
+</head>
+
+<body>
+
+<div class="top">
+<div class="title">💬 Comments</div>
+</div>
+
+<div class="container" id="commentsBox">
+Loading...
+</div>
+
+<!-- INPUT -->
+<div class="inputBox">
+<input type="text" id="commentText" placeholder="Andika comment...">
+<button onclick="sendComment()">Post</button>
+</div>
+
+<!-- LOADING -->
+<div class="overlay" id="overlay">
+<div class="spinner"></div>
+</div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/12.12.0/firebase-app.js";
+import { getDatabase, ref, get, push, set } from "https://www.gstatic.com/firebasejs/12.12.0/firebase-database.js";
+import { getAuth } from "https://www.gstatic.com/firebasejs/12.12.0/firebase-auth.js";
+
+const firebaseConfig = {
+apiKey: "AIzaSyBPk4E8I_aTxSPaZckvo92se1qcxftzWy8",
+authDomain: "mujob-7dec0.firebaseapp.com",
+databaseURL: "https://mujob-7dec0-default-rtdb.firebaseio.com",
+projectId: "mujob-7dec0",
+storageBucket: "mujob-7dec0.firebasestorage.app",
+messagingSenderId: "207124474522",
+appId: "1:207124474522:web:9be735236e3f6da373cd23"
+};
+
+const app = initializeApp(firebaseConfig);
+const db = getDatabase(app);
+const auth = getAuth(app);
+
+const box = document.getElementById("commentsBox");
+
+/* LOAD COMMENTS */
+async function loadComments(){
+
+const snap = await get(ref(db,"comments"));
+
+if(!snap.exists()){
+box.innerHTML = `<div class="empty">No comments</div>`;
+return;
+}
+
+box.innerHTML = "";
+
+Object.entries(snap.val()).reverse().forEach(([id,c])=>{
+
+box.innerHTML += `
+<div class="comment">
+<div class="user">
+<div class="avatar">👤</div>
+${c.name || "User"}
+</div>
+<div>${c.text}</div>
+</div>
+`;
+});
+}
+
+loadComments();
+
+/* SEND COMMENT */
+window.sendComment = async()=>{
+
+let text = document.getElementById("commentText").value;
+let user = auth.currentUser;
+
+if(!text) return;
+
+if(!user) return;
+
+const newRef = push(ref(db,"comments"));
+
+await set(newRef,{
+uid:user.uid,
+name:user.email,
+text:text,
+time:Date.now()
+});
+
+document.getElementById("commentText").value="";
+
+loadComments();
+}
+</script>
+
+</body>
+</html>
